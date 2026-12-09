@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathCraft: Quadratic Sandbox - Matematika Wajib SMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts bergaya Pixel / Minecraft -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --mc-bg-sky: #78A7FF;
+            --mc-gui-bg: #C6C6C6;
+            --mc-gui-dark: #555555;
+            --mc-gui-light: #FFFFFF;
+            --mc-slot-bg: #8B8B8B;
+            --mc-btn-bg: #727272;
+            --mc-btn-hover: #8C9EFF;
+            --mc-green-xp: #80FF20;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--mc-bg-sky);
+            color: #1E1E1E;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-pixel-title {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.4;
+        }
+
+        .font-pixel-sub {
+            font-family: 'Silkscreen', cursive;
+        }
+
+        .font-pixel-body {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Latar Belakang Langit Minecraft & Awan Pixel */
+        .mc-sky-bg {
+            background: linear-gradient(180deg, #639BFF 0%, #99C2FF 75%, #CBE0FF 100%);
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .mc-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 6px 0 rgba(210, 225, 255, 0.9);
+            animation: floatCloud linear infinite;
+        }
+
+        @keyframes floatCloud {
+            from { transform: translateX(-250px); }
+            to { transform: translateX(110vw); }
+        }
+
+        /* Lantai Rumput & Tanah di Bawah Layar */
+        .mc-ground-footer {
+            background-color: #6B4423;
+            background-image: 
+                radial-gradient(#543419 15%, transparent 16%),
+                radial-gradient(#82542D 15%, transparent 16%);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            border-top: 10px solid #5D9B37;
+            box-shadow: inset 0 4px 0 #76BE46;
+        }
+
+        /* Panel Inventory / Crafting Table Klasik Minecraft */
+        .mc-panel {
+            background-color: #C6C6C6;
+            border-top: 4px solid #FFFFFF;
+            border-left: 4px solid #FFFFFF;
+            border-right: 4px solid #555555;
+            border-bottom: 4px solid #555555;
+            box-shadow: 0 0 0 3px #1E1E1E, 0 8px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        .mc-panel-dark {
+            background-color: #212121;
+            border-top: 4px solid #111111;
+            border-left: 4px solid #111111;
+            border-right: 4px solid #484848;
+            border-bottom: 4px solid #484848;
+            color: #F2F2F2;
+            box-shadow: 0 0 0 2px #000000;
+        }
+
+        .mc-slot {
+            background-color: #8B8B8B;
+            border-top: 3px solid #373737;
+            border-left: 3px solid #373737;
+            border-right: 3px solid #FFFFFF;
+            border-bottom: 3px solid #FFFFFF;
+        }
+
+        /* Tombol Batu Minecraft */
+        .mc-btn {
+            background-color: #7D7D7D;
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.15) 100%);
+            border-top: 3px solid #B8B8B8;
+            border-left: 3px solid #B8B8B8;
+            border-right: 3px solid #3D3D3D;
+            border-bottom: 3px solid #3D3D3D;
+            box-shadow: 0 0 0 2px #1B1B1B;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 0px #2A2A2A;
+            transition: transform 0.08s ease, background-color 0.1s ease;
+            cursor: pointer;
+        }
+
+        .mc-btn:hover:not(:disabled) {
+            background-color: #6B7FD7;
+            border-top-color: #A6B5FF;
+            border-left-color: #A6B5FF;
+            border-right-color: #364385;
+            border-bottom-color: #364385;
+            color: #FFFFA0;
+        }
+
+        .mc-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            border-top-color: #3D3D3D;
+            border-left-color: #3D3D3D;
+            border-right-color: #B8B8B8;
+            border-bottom-color: #B8B8B8;
+        }
+
+        .mc-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .mc-btn-green {
+            background-color: #4A8F29;
+            border-top-color: #7AD14E;
+            border-left-color: #7AD14E;
+            border-right-color: #254D12;
+            border-bottom-color: #254D12;
+        }
+        .mc-btn-green:hover:not(:disabled) {
+            background-color: #59A832;
+            border-top-color: #93EB67;
+            border-left-color: #93EB67;
+        }
+
+        .mc-btn-gold {
+            background-color: #C98A18;
+            border-top-color: #FCD056;
+            border-left-color: #FCD056;
+            border-right-color: #704905;
+            border-bottom-color: #704905;
+        }
+        .mc-btn-gold:hover:not(:disabled) {
+            background-color: #DE9B1F;
+        }
+
+        .mc-btn-active {
+            background-color: #4A8F29 !important;
+            border-top-color: #8BE85D !important;
+            border-left-color: #8BE85D !important;
+            border-right-color: #224710 !important;
+            border-bottom-color: #224710 !important;
+            color: #FFFF55 !important;
+        }
+
+        /* Slider Pengaturan Minecraft */
+        input[type="range"].mc-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 22px;
+            background: #3A3A3A;
+            border: 2px solid #000000;
+            box-shadow: inset 0 2px 0 #1F1F1F;
+            cursor: pointer;
+        }
+
+        input[type="range"].mc-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 28px;
+            background: #9E9E9E;
+            border-top: 3px solid #E0E0E0;
+            border-left: 3px solid #E0E0E0;
+            border-right: 3px solid #4A4A4A;
+            border-bottom: 3px solid #4A4A4A;
+            box-shadow: 0 0 0 2px #000000;
+        }
+
+        input[type="range"].mc-slider::-webkit-slider-thumb:hover {
+            background: #7A8FFF;
+        }
+
+        input[type="range"].mc-slider::-moz-range-thumb {
+            width: 18px;
+            height: 28px;
+            border-radius: 0;
+            background: #9E9E9E;
+            border-top: 3px solid #E0E0E0;
+            border-left: 3px solid #E0E0E0;
+            border-right: 3px solid #4A4A4A;
+            border-bottom: 3px solid #4A4A4A;
+            box-shadow: 0 0 0 2px #000000;
+        }
+
+        /* Enchanted Book UI */
+        .mc-book-page {
+            background-color: #F3E5C2;
+            background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(168, 140, 95, 0.25) 28px);
+            border: 4px solid #5C3A21;
+            box-shadow: inset 0 0 24px rgba(139, 94, 52, 0.35), 0 6px 0 #382110;
+            color: #2B1B0E;
+        }
+
+        /* Animasi Efek Serangan & Toast */
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-2deg); }
+            40% { transform: translateX(8px) rotate(2deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-hit {
+            animation: shakeHit 0.35s ease-in-out;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bob {
+            animation: floatBounce 1.8s ease-in-out infinite;
+        }
+
+        .text-shadow-mc {
+            text-shadow: 2px 2px 0px #1E1E1E;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Latar Belakang Langit & Awan Pixel -->
+    <div class="mc-sky-bg" aria-hidden="true">
+        <div class="mc-cloud w-44 h-10 top-10" style="animation-duration: 55s; animation-delay: -10s;"></div>
+        <div class="mc-cloud w-64 h-12 top-28" style="animation-duration: 75s; animation-delay: -35s;"></div>
+        <div class="mc-cloud w-36 h-8 top-48" style="animation-duration: 48s; animation-delay: -20s;"></div>
+        <div class="mc-cloud w-52 h-10 top-16" style="animation-duration: 65s; animation-delay: -50s;"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HUD ATAS (STATUS PEMAIN: LEVEL, XP BAR, HEARTS, EMERALD)  -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 px-3 pt-3 pb-2">
+        <div class="max-w-7xl mx-auto mc-panel p-3 sm:p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                
+                <!-- Logo & Judul Game -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <!-- Ikon Grass Block Pixel CSS -->
+                        <div class="w-11 h-11 shrink-0 border-2 border-black shadow-md relative overflow-hidden bg-[#6B4423]">
+                            <div class="h-3.5 bg-[#5D9B37] border-b-2 border-[#437525]"></div>
+                            <div class="p-1 text-center font-pixel-title text-[10px] text-white text-shadow-mc leading-none mt-0.5">x²</div>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="font-pixel-title text-sm sm:text-base text-[#1E1E1E] tracking-tight">MATHCRAFT</h1>
+                                <span class="font-pixel-sub text-[11px] px-2 py-0.5 bg-[#3B8526] text-white border border-black">FUNGSI KUADRAT</span>
+                            </div>
+                            <p class="text-base sm:text-lg text-[#3F3F3F] leading-none mt-1">Sandbox Matematika Wajib SMA • Kurikulum Merdeka</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Audio 8-Bit (Mobile visible) -->
+                    <button onclick="toggleSound()" id="btn-sound-mobile" class="lg:hidden mc-btn px-3 py-2 font-pixel-sub text-xs" title="Suara 8-Bit">
+                        🔊 SFX
+                    </button>
+                </div>
+
+                <!-- HUD Status: Hearts, Emerald, Diamond, XP Bar -->
+                <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4 bg-[#8B8B8B] p-2 border-2 border-[#373737]">
+                    <!-- Hearts (Nyawa) -->
+                    <div class="flex items-center gap-1" title="Nyawa untuk Boss Battle">
+                        <span class="font-pixel-sub text-xs text-white text-shadow-mc mr-1">HP:</span>
+                        <div id="hud-hearts" class="flex items-center gap-0.5 text-lg leading-none">
+                            <span>❤️</span><span>❤️</span><span>❤️</span>
+                        </div>
+                    </div>
+
+                    <!-- Emerald & Diamond Counter -->
+                    <div class="flex items-center gap-3 font-pixel-sub text-xs text-white text-shadow-mc">
+                        <div class="flex items-center gap-1 bg-[#555555] px-2 py-1 border border-black" title="Emerald dari Misi Redstone Lab">
+                            <span class="inline-block w-3 h-3 bg-[#17DD62] border border-black rotate-45 mr-0.5"></span>
+                            <span id="hud-emeralds">0</span>
+                        </div>
+                        <div class="flex items-center gap-1 bg-[#555555] px-2 py-1 border border-black" title="Diamond dari Boss Battle">
+                            <span class="inline-block w-3 h-3 bg-[#4AEDD9] border border-black rotate-45 mr-0.5"></span>
+                            <span id="hud-diamonds">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Level & XP Bar -->
+                    <div class="flex items-center gap-2">
+                        <span class="font-pixel-title text-[11px] text-[#80FF20] text-shadow-mc">LV.<span id="hud-level">1</span></span>
+                        <div class="w-24 sm:w-32 h-3.5 bg-[#222222] border-2 border-black relative overflow-hidden">
+                            <div id="hud-xp-bar" class="h-full bg-[#80FF20] transition-all duration-300" style="width: 15%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Audio 8-Bit Desktop -->
+                    <button onclick="toggleSound()" id="btn-sound-desktop" class="hidden lg:inline-flex mc-btn px-2.5 py-1.5 font-pixel-sub text-xs">
+                        🔊 SFX: ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Hotbar Menu Utama -->
+            <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-2.5 border-t-2 border-[#9E9E9E]" aria-label="Menu Dunia">
+                <button onclick="switchTab('eksplorasi')" id="tab-btn-eksplorasi" class="mc-btn mc-btn-active py-2.5 px-2 font-pixel-sub text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>⛏️</span><span>REDSTONE LAB</span>
+                </button>
+                <button onclick="switchTab('tujuan')" id="tab-btn-tujuan" class="mc-btn py-2.5 px-2 font-pixel-sub text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>📜</span><span>QUEST LOG</span>
+                </button>
+                <button onclick="switchTab('materi')" id="tab-btn-materi" class="mc-btn py-2.5 px-2 font-pixel-sub text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>📖</span><span>ENCHANTED BOOK</span>
+                </button>
+                <button onclick="switchTab('kuis')" id="tab-btn-kuis" class="mc-btn py-2.5 px-2 font-pixel-sub text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>⚔️</span><span>BOSS BATTLE</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Notifikasi Achievement Toast Minecraft -->
+    <div id="achievement-toast" class="fixed top-24 right-4 z-50 hidden max-w-xs mc-panel-dark p-3 border-2 border-[#FFFF55] shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="text-2xl animate-bob" id="toast-icon">🏆</div>
+            <div>
+                <div class="font-pixel-title text-[10px] text-[#FFFF55]">ADVANCEMENT MADE!</div>
+                <div id="toast-title" class="font-pixel-sub text-xs text-white mt-0.5">Target Hancur!</div>
+                <div id="toast-desc" class="text-sm text-[#A0FFA0] leading-tight">+25 XP & +1 Emerald</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- KONTEN UTAMA                                              -->
+    <!-- ========================================================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 py-4">
+
+        <!-- ===================================================== -->
+        <!-- MODE 1: REDSTONE LAB & EKSPLORASI GRAFIK VOXEL        -->
+        <!-- ===================================================== -->
+        <section id="tab-eksplorasi" class="block">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Kolom Kiri (7 kolom): Canvas Dunia Voxel & Slider Kontrol -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+
+                    <!-- Mini-Game Challenge Banner: Target Creeper / Diamond Ore -->
+                    <div class="mc-panel p-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 bg-[#D93829] text-white font-pixel-sub text-[11px] border border-black">QUEST AKTIF</span>
+                                    <h2 class="font-pixel-sub text-sm font-bold text-[#1E1E1E]">Misi Jembatan Parabola</h2>
+                                </div>
+                                <p id="quest-instruction" class="text-lg text-[#2E2E2E] mt-1 leading-snug">
+                                    Arahkan kurva blok agar mengenai target <strong class="text-[#0E7A3A]">Creeper</strong> di koordinat <span id="target-coord-badge" class="font-pixel-sub text-xs bg-[#212121] text-[#80FF20] px-2 py-0.5 border border-black">(2, 1)</span>!
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="spawnNewTarget()" class="mc-btn mc-btn-gold px-3 py-2 font-pixel-sub text-xs">
+                                    🎲 Target Baru
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Canvas Grafik Voxel -->
+                    <div class="mc-panel p-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                            <span class="font-pixel-sub text-xs font-bold text-[#2B2B2B]">WORLD VIEW: KOORDINAT KARTESIUS</span>
+                            <!-- Pemilih Jenis Blok Kurva (Hotbar Selector) -->
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-bold text-[#333]">Blok Kurva:</span>
+                                <button onclick="setBlockTheme('grass')" id="blk-grass" class="px-2 py-1 text-xs font-pixel-sub border-2 border-black bg-[#5D9B37] text-white shadow-sm" title="Grass Block">🌿 Grass</button>
+                                <button onclick="setBlockTheme('gold')" id="blk-gold" class="px-2 py-1 text-xs font-pixel-sub border-2 border-[#555] bg-[#FCEE4B] text-black" title="Gold Block">🟨 Gold</button>
+                                <button onclick="setBlockTheme('redstone')" id="blk-redstone" class="px-2 py-1 text-xs font-pixel-sub border-2 border-[#555] bg-[#D92626] text-white" title="Redstone Block">🟥 Redstone</button>
+                            </div>
+                        </div>
+
+                        <!-- Container Canvas -->
+                        <div id="canvas-container" class="relative w-full h-[350px] sm:h-[410px] border-4 border-[#373737] bg-[#141824]">
+                            <canvas id="quadraticCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <!-- Legenda Blok Penting -->
+                        <div class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm bg-[#8B8B8B] p-2 border-2 border-[#373737] text-white text-shadow-mc">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 bg-[#4AEDD9] border border-black inline-block shrink-0"></span>
+                                <span>Titik Puncak</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 bg-[#FF3B30] border border-black inline-block shrink-0"></span>
+                                <span>Potong Sumbu X</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 bg-[#2B59FF] border border-black inline-block shrink-0"></span>
+                                <span>Potong Sumbu Y</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 bg-[#39D353] border border-black inline-block shrink-0"></span>
+                                <span>Target Misi</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Slider Kontrol Parameter -->
+                    <div class="mc-panel p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-pixel-sub text-sm font-bold text-[#1E1E1E]">REDSTONE PARAMETER SLIDERS</h3>
+                                <p class="text-base text-[#444]">Ubah nilai a, b, c untuk membentuk jembatan parabola</p>
+                            </div>
+                            <button onclick="resetParameters()" class="mc-btn px-3 py-2 font-pixel-sub text-xs">
+                                ↺ RESET
+                            </button>
+                        </div>
+
+                        <!-- Peringatan Bedrock Alert saat a = 0 -->
+                        <div id="warning-a" class="hidden mb-3 p-3 bg-[#3B1212] border-2 border-[#FF5555] text-[#FFAAAA] text-base flex items-start gap-2.5">
+                            <span class="text-xl">🧱</span>
+                            <div>
+                                <strong class="font-pixel-sub text-xs text-[#FF5555] block">BEDROCK ALERT: a TIDAK BOLEH 0!</strong>
+                                Jika <strong>a = 0</strong>, suku x² hilang sehingga menjadi garis lurus (fungsi linear). Slider otomatis melompati 0 ke <strong>0.5</strong> atau <strong>-0.5</strong>.
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- Slider a -->
+                            <div class="mc-slot p-3">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-a" class="text-lg font-bold text-white text-shadow-mc">
+                                        Koefisien <span class="text-[#FFFF55]">a</span> <span class="text-base font-normal text-[#E0E0E0]">(Arah & lebar bukaan kurva)</span>
+                                    </label>
+                                    <span id="val-a" class="font-pixel-sub text-xs px-2.5 py-1 bg-[#212121] text-[#80FF20] border border-black">1</span>
+                                </div>
+                                <input type="range" id="slider-a" min="-5" max="5" step="0.5" value="1" class="mc-slider">
+                                <div class="flex justify-between text-xs font-pixel-sub text-[#EFEFEF] mt-1">
+                                    <span>-5 (Bukit ∩)</span>
+                                    <span>a ≠ 0</span>
+                                    <span>+5 (Lembah ∪)</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider b -->
+                            <div class="mc-slot p-3">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-b" class="text-lg font-bold text-white text-shadow-mc">
+                                        Koefisien <span class="text-[#FFFF55]">b</span> <span class="text-base font-normal text-[#E0E0E0]">(Geser horizontal titik puncak)</span>
+                                    </label>
+                                    <span id="val-b" class="font-pixel-sub text-xs px-2.5 py-1 bg-[#212121] text-[#80FF20] border border-black">-2</span>
+                                </div>
+                                <input type="range" id="slider-b" min="-10" max="10" step="0.5" value="-2" class="mc-slider">
+                            </div>
+
+                            <!-- Slider c -->
+                            <div class="mc-slot p-3">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-c" class="text-lg font-bold text-white text-shadow-mc">
+                                        Konstanta <span class="text-[#FFFF55]">c</span> <span class="text-base font-normal text-[#E0E0E0]">(Titik potong sumbu Y)</span>
+                                    </label>
+                                    <span id="val-c" class="font-pixel-sub text-xs px-2.5 py-1 bg-[#212121] text-[#80FF20] border border-black">-3</span>
+                                </div>
+                                <input type="range" id="slider-c" min="-10" max="10" step="0.5" value="-3" class="mc-slider">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (5 kolom): Crafting Table Analysis -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+
+                    <!-- Display Persamaan Aktif (Command Block Style) -->
+                    <div class="mc-panel-dark p-4 border-4 border-[#C77E4F]">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-pixel-sub text-[11px] text-[#FFAA00]">COMMAND BLOCK: PERSAMAAN AKTIF</span>
+                            <span class="w-2.5 h-2.5 bg-[#55FF55] inline-block animate-pulse"></span>
+                        </div>
+                        <div id="equation-display" class="font-pixel-title text-base sm:text-lg text-[#FFFF55] my-2 break-words">
+                            f(x) = x² - 2x - 3
+                        </div>
+                        <div class="pt-2 border-t border-[#444] flex flex-wrap items-center justify-between gap-2 text-base text-[#CCCCCC]">
+                            <span>Bentuk Puncak:</span>
+                            <span id="vertex-form-display" class="font-pixel-sub text-xs bg-[#111] text-[#55FFFF] px-2 py-1 border border-[#555]">f(x) = (x - 1)² - 4</span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Analisis Crafting Table -->
+                    <div class="mc-panel p-4 space-y-3">
+                        <div class="border-b-2 border-[#8B8B8B] pb-2 flex items-center justify-between">
+                            <h3 class="font-pixel-sub text-sm font-bold text-[#1E1E1E]">🛠️ CRAFTING TABLE ANALYSIS</h3>
+                            <span class="text-sm font-bold text-[#444]">Real-Time</span>
+                        </div>
+
+                        <!-- 1. Arah Bukaan -->
+                        <div class="mc-panel-dark p-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="font-pixel-sub text-[11px] text-[#AAAAAA]">1. ARAH BUKAAN (NILAI a)</div>
+                                    <div id="analysis-opening" class="text-xl font-bold text-white mt-0.5">Terbuka ke Atas (a > 0)</div>
+                                    <div id="analysis-extremum-type" class="text-base text-[#80FF20]">Membentuk lembah (titik balik minimum)</div>
+                                </div>
+                                <span id="badge-opening" class="font-pixel-sub text-[11px] px-2 py-1 bg-[#2E6BE6] text-white border border-black shrink-0">∪ MIN</span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Diskriminan -->
+                        <div class="mc-panel-dark p-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-pixel-sub text-[11px] text-[#AAAAAA]">2. DISKRIMINAN (D = b² - 4ac)</span>
+                                <span id="analysis-d-value" class="font-pixel-sub text-xs px-2 py-0.5 bg-[#333] text-[#FFFF55] border border-[#666]">D = 16</span>
+                            </div>
+                            <div id="analysis-d-desc" class="text-xl font-bold text-[#55FF55] mt-1">D > 0: Memotong sumbu X di 2 titik</div>
+                            <div id="analysis-definit" class="text-base text-[#CCCCCC]">Bukan definit (memiliki 2 akar real berbeda)</div>
+                        </div>
+
+                        <!-- 3 & 4. Sumbu Simetri & Nilai Optimum -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="mc-panel-dark p-3">
+                                <div class="font-pixel-sub text-[10px] text-[#AAAAAA]">3. SUMBU SIMETRI</div>
+                                <div class="text-sm text-[#888]">x = -b / 2a</div>
+                                <div id="analysis-symmetry" class="font-pixel-sub text-base text-[#55FFFF] mt-1">x = 1</div>
+                            </div>
+                            <div class="mc-panel-dark p-3">
+                                <div class="font-pixel-sub text-[10px] text-[#AAAAAA]">4. NILAI OPTIMUM</div>
+                                <div class="text-sm text-[#888]">y = -D / 4a</div>
+                                <div id="analysis-optimum" class="font-pixel-sub text-base text-[#55FFFF] mt-1">y = -4</div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Koordinat Blok Penting -->
+                        <div class="space-y-2 pt-1">
+                            <div class="font-pixel-sub text-xs font-bold text-[#222]">5. KOORDINAT BLOK PENTING</div>
+
+                            <div class="mc-panel-dark p-2.5 flex items-center justify-between border-l-4 border-l-[#4AEDD9]">
+                                <span class="text-lg text-[#E0E0E0]">💎 Titik Puncak (Vertex)</span>
+                                <span id="coord-vertex" class="font-pixel-sub text-xs text-[#4AEDD9]">(1, -4)</span>
+                            </div>
+
+                            <div class="mc-panel-dark p-2.5 flex items-center justify-between border-l-4 border-l-[#5588FF]">
+                                <span class="text-lg text-[#E0E0E0]">🔷 Potong Sumbu Y (0, c)</span>
+                                <span id="coord-y-intercept" class="font-pixel-sub text-xs text-[#77A6FF]">(0, -3)</span>
+                            </div>
+
+                            <div class="mc-panel-dark p-2.5 flex items-center justify-between border-l-4 border-l-[#FF5555]">
+                                <span class="text-lg text-[#E0E0E0]">🧨 Potong Sumbu X (y = 0)</span>
+                                <span id="coord-x-intercepts" class="font-pixel-sub text-xs text-[#FF7777] text-right">(-1, 0) & (3, 0)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- MODE BARU: QUEST LOG (TUJUAN PEMBELAJARAN)            -->
+        <!-- ===================================================== -->
+        <section id="tab-tujuan" class="hidden">
+            <div class="max-w-4xl mx-auto mc-panel p-4 sm:p-6">
+                
+                <!-- Header Quest Log -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b-4 border-[#8B8B8B]">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-[#5C3A21] border-2 border-black flex items-center justify-center text-2xl shadow-md">
+                            📜
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-pixel-sub text-[11px] px-2 py-0.5 bg-[#D98A1C] text-white border border-black">MAIN QUEST</span>
+                                <span class="font-pixel-sub text-xs text-[#333]">MATEMATIKA WAJIB SMA</span>
+                            </div>
+                            <h2 class="font-pixel-title text-sm sm:text-base text-[#1E1E1E] mt-1">TUJUAN PEMBELAJARAN</h2>
+                        </div>
+                    </div>
+                    <div class="mc-panel-dark px-3 py-2 text-center">
+                        <div class="font-pixel-sub text-[10px] text-[#AAAAAA]">PROGRES QUEST</div>
+                        <div id="quest-progress-text" class="font-pixel-title text-xs text-[#80FF20] mt-0.5">0 / 4 SELESAI</div>
+                    </div>
+                </div>
+
+                <!-- Pengantar Misi -->
+                <div class="mc-book-page p-4 mb-5">
+                    <p class="text-xl text-[#2B1B0E] leading-snug">
+                        Selamat datang di dunia <strong>MathCraft: Quadratic Sandbox</strong>! Setelah menjelajahi <em>Redstone Lab</em>, membaca <em>Enchanted Book</em>, dan menaklukkan <em>Boss Battle</em>, peserta didik diharapkan mampu menguasai 4 tujuan pembelajaran utama berikut:
+                    </p>
+                </div>
+
+                <!-- Daftar 4 Tujuan Pembelajaran Interaktif (Bisa dicentang manual atau otomatis) -->
+                <div class="space-y-3.5" id="learning-objectives-list">
+                    
+                    <!-- Tujuan 1 -->
+                    <div onclick="toggleObjectiveCheck(0)" class="mc-panel-dark p-4 border-l-8 border-l-[#5D9B37] cursor-pointer hover:bg-[#2A2A2A] transition-colors">
+                        <div class="flex items-start gap-3">
+                            <div id="obj-check-0" class="w-7 h-7 mt-0.5 mc-slot flex items-center justify-center font-pixel-title text-xs text-[#80FF20] shrink-0">
+                                
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-pixel-sub text-xs text-[#80FF20]">QUEST #1 • KONSEP & BENTUK UMUM</span>
+                                    <span id="obj-status-0" class="font-pixel-sub text-[10px] px-2 py-0.5 bg-[#333] text-[#CCCCCC] border border-[#555]">BELUM DICEKLIS</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mt-1">Mengidentifikasi Bentuk Umum & Unsur Fungsi Kuadrat</h3>
+                                <p class="text-lg text-[#D0D0D0] leading-snug mt-0.5">
+                                    Memahami bentuk umum <span class="text-[#FFFF55]">f(x) = ax² + bx + c</span> dengan syarat <span class="text-[#FFFF55]">a ≠ 0</span> serta membedakan fungsi kuadrat dari fungsi linear.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tujuan 2 -->
+                    <div onclick="toggleObjectiveCheck(1)" class="mc-panel-dark p-4 border-l-8 border-l-[#FCEE4B] cursor-pointer hover:bg-[#2A2A2A] transition-colors">
+                        <div class="flex items-start gap-3">
+                            <div id="obj-check-1" class="w-7 h-7 mt-0.5 mc-slot flex items-center justify-center font-pixel-title text-xs text-[#80FF20] shrink-0">
+                                
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-pixel-sub text-xs text-[#FCEE4B]">QUEST #2 • EKSPLORASI PARAMETER</span>
+                                    <span id="obj-status-1" class="font-pixel-sub text-[10px] px-2 py-0.5 bg-[#333] text-[#CCCCCC] border border-[#555]">BELUM DICEKLIS</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mt-1">Menganalisis Pengaruh Koefisien a, b, dan c terhadap Grafik</h3>
+                                <p class="text-lg text-[#D0D0D0] leading-snug mt-0.5">
+                                    Menjelaskan perubahan arah bukaan kurva (atas/bawah), kelebaran parabola, pergeseran posisi puncak, serta titik potong sumbu Y melalui eksperimen slider.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tujuan 3 -->
+                    <div onclick="toggleObjectiveCheck(2)" class="mc-panel-dark p-4 border-l-8 border-l-[#4AEDD9] cursor-pointer hover:bg-[#2A2A2A] transition-colors">
+                        <div class="flex items-start gap-3">
+                            <div id="obj-check-2" class="w-7 h-7 mt-0.5 mc-slot flex items-center justify-center font-pixel-title text-xs text-[#80FF20] shrink-0">
+                                
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-pixel-sub text-xs text-[#4AEDD9]">QUEST #3 • DISKRIMINAN & TITIK PENTING</span>
+                                    <span id="obj-status-2" class="font-pixel-sub text-[10px] px-2 py-0.5 bg-[#333] text-[#CCCCCC] border border-[#555]">BELUM DICEKLIS</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mt-1">Menentukan Diskriminan, Titik Puncak, Sumbu Simetri & Titik Potong</h3>
+                                <p class="text-lg text-[#D0D0D0] leading-snug mt-0.5">
+                                    Menghitung nilai diskriminan (<span class="text-[#FFFF55]">D = b² - 4ac</span>) untuk mengidentifikasi banyaknya titik potong sumbu X, sifat definit, persamaan sumbu simetri, dan nilai optimum.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tujuan 4 -->
+                    <div onclick="toggleObjectiveCheck(3)" class="mc-panel-dark p-4 border-l-8 border-l-[#D926D9] cursor-pointer hover:bg-[#2A2A2A] transition-colors">
+                        <div class="flex items-start gap-3">
+                            <div id="obj-check-3" class="w-7 h-7 mt-0.5 mc-slot flex items-center justify-center font-pixel-title text-xs text-[#80FF20] shrink-0">
+                                
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-pixel-sub text-xs text-[#FF77FF]">QUEST #4 • PEMODELAN & PEMECAHAN MASALAH</span>
+                                    <span id="obj-status-3" class="font-pixel-sub text-[10px] px-2 py-0.5 bg-[#333] text-[#CCCCCC] border border-[#555]">BELUM DICEKLIS</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mt-1">Menyusun Persamaan & Menyelesaikan Masalah Kontekstual</h3>
+                                <p class="text-lg text-[#D0D0D0] leading-snug mt-0.5">
+                                    Menyusun kembali persamaan fungsi kuadrat berdasarkan titik puncak maupun titik potong sumbu, serta menerapkannya untuk menyelesaikan tantangan pada <em>Boss Battle</em>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Tombol Aksi Cepat ke Eksplorasi -->
+                <div class="mt-6 pt-4 border-t-2 border-[#8B8B8B] flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-lg text-[#333]">💡 Klik kotak quest di atas untuk menandai capaian belajarmu!</span>
+                    <button onclick="switchTab('eksplorasi')" class="mc-btn mc-btn-green px-4 py-2.5 font-pixel-sub text-xs">
+                        ⛏️ MULAI EKSPLORASI REDSTONE LAB ➔
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- MODE 2: ENCHANTED BOOK (RINGKASAN MATERI & RUMUS)     -->
+        <!-- ===================================================== -->
+        <section id="tab-materi" class="hidden">
+            <div class="max-w-5xl mx-auto mc-book-page p-5 sm:p-8">
+                
+                <!-- Header Buku Sihir -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-[#8C5A32] pb-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">📕</span>
+                        <div>
+                            <span class="font-pixel-sub text-xs px-2 py-0.5 bg-[#6E2CF2] text-white">ENCHANTMENT: QUADRATIC IV</span>
+                            <h2 class="font-pixel-title text-base sm:text-lg text-[#3A1F0D] mt-1">KITAB FUNGSI KUADRAT SMA</h2>
+                        </div>
+                    </div>
+                    <div class="text-lg font-bold text-[#5C3A21]">
+                        Bentuk Umum: <span class="bg-[#E2CCA2] px-2 py-0.5 border border-[#8C5A32]">f(x) = ax² + bx + c, a ≠ 0</span>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Tujuan Pembelajaran di Awal Enchanted Book -->
+                <div class="bg-[#E5CFA3] border-2 border-[#8C5A32] p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-pixel-sub text-xs sm:text-sm font-bold text-[#3A1F0D]">🎯 TUJUAN PEMBELAJARAN (CAPAIAN MATERI)</h3>
+                        <button onclick="switchTab('tujuan')" class="font-pixel-sub text-[11px] underline text-[#5B21B6] hover:text-[#3A1F0D]">
+                            Buka Quest Log ➔
+                        </button>
+                    </div>
+                    <ol class="list-decimal list-inside text-lg text-[#2B1B0E] space-y-1 leading-snug">
+                        <li>Mengidentifikasi bentuk umum fungsi kuadrat <strong>f(x) = ax² + bx + c (a ≠ 0)</strong> beserta unsur-unsur pembentuknya.</li>
+                        <li>Menganalisis pengaruh koefisien <strong>a, b, dan c</strong> terhadap bentuk dan posisi grafik parabola.</li>
+                        <li>Menentukan nilai diskriminan (<strong>D</strong>), koordinat titik puncak, sumbu simetri, nilai optimum, serta titik potong sumbu X dan Y.</li>
+                        <li>Menyusun persamaan fungsi kuadrat dan menyelesaikan masalah kontekstual yang berkaitan dengan fungsi kuadrat.</li>
+                    </ol>
+                </div>
+
+                <!-- Grid Mantra Koefisien a, b, c -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+                    <!-- Koefisien a -->
+                    <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4">
+                        <div class="font-pixel-sub text-xs font-bold text-[#7A2021] mb-2">⚔️ MANTRA KOEFISIEN (a)</div>
+                        <ul class="text-lg space-y-2 leading-snug">
+                            <li>• <strong>a &gt; 0:</strong> Kurva terbuka ke <strong>atas (∪)</strong> seperti lembah, punya nilai <em>minimum</em>.</li>
+                            <li>• <strong>a &lt; 0:</strong> Kurva terbuka ke <strong>bawah (∩)</strong> seperti bukit, punya nilai <em>maksimum</em>.</li>
+                            <li>• <strong>Nilai |a|:</strong> Makin besar |a|, kurva makin <strong>sempit/curam</strong>. Makin kecil |a|, kurva makin <strong>lebar</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Koefisien b -->
+                    <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4">
+                        <div class="font-pixel-sub text-xs font-bold text-[#1D4E89] mb-2">🧭 MANTRA KOEFISIEN (b)</div>
+                        <ul class="text-lg space-y-2 leading-snug">
+                            <li>• Mengatur geseran horizontal titik puncak (<span class="font-bold">xₚ = -b/2a</span>).</li>
+                            <li>• <strong>a &amp; b sama tanda:</strong> Puncak berada di <strong>kiri</strong> sumbu Y (xₚ &lt; 0).</li>
+                            <li>• <strong>a &amp; b beda tanda:</strong> Puncak berada di <strong>kanan</strong> sumbu Y (xₚ &gt; 0).</li>
+                            <li>• <strong>b = 0:</strong> Puncak tepat di sumbu Y (xₚ = 0).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Konstanta c -->
+                    <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4">
+                        <div class="font-pixel-sub text-xs font-bold text-[#2D6A4F] mb-2">💎 MANTRA KONSTANTA (c)</div>
+                        <ul class="text-lg space-y-2 leading-snug">
+                            <li>• Menentukan titik potong kurva pada <strong>sumbu Y</strong> di titik <strong>(0, c)</strong>.</li>
+                            <li>• <strong>c &gt; 0:</strong> Memotong sumbu Y positif (di atas 0).</li>
+                            <li>• <strong>c = 0:</strong> Kurva melewati titik pusat (0, 0).</li>
+                            <li>• <strong>c &lt; 0:</strong> Memotong sumbu Y negatif (di bawah 0).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tabel Diskriminan D -->
+                <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4 mb-6">
+                    <h3 class="font-pixel-sub text-xs sm:text-sm font-bold text-[#3A1F0D] mb-2">🔮 RAMALAN DISKRIMINAN (D = b² - 4ac)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-lg">
+                        <div class="bg-[#F7EBD2] p-3 border border-[#A67B52]">
+                            <div class="font-pixel-sub text-xs text-[#1B7A3E] font-bold mb-1">D &gt; 0 (2 AKAR REAL)</div>
+                            <p class="leading-snug">Kurva <strong>memotong sumbu X di 2 titik berbeda</strong>: (x₁, 0) dan (x₂, 0).</p>
+                        </div>
+                        <div class="bg-[#F7EBD2] p-3 border border-[#A67B52]">
+                            <div class="font-pixel-sub text-xs text-[#B5651D] font-bold mb-1">D = 0 (1 AKAR KEMBAR)</div>
+                            <p class="leading-snug">Kurva <strong>menyinggung sumbu X di 1 titik</strong> tepat pada titik puncak (-b/2a, 0).</p>
+                        </div>
+                        <div class="bg-[#F7EBD2] p-3 border border-[#A67B52]">
+                            <div class="font-pixel-sub text-xs text-[#A62626] font-bold mb-1">D &lt; 0 (DEFINIT)</div>
+                            <p class="leading-snug">Kurva <strong>tidak menyentuh sumbu X</strong>. Jika <strong>a &gt; 0</strong> disebut <em>Definit Positif</em>; jika <strong>a &lt; 0</strong> disebut <em>Definit Negatif</em>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resep Crafting Persamaan Fungsi Kuadrat -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4">
+                        <h3 class="font-pixel-sub text-xs font-bold text-[#3A1F0D] mb-2">📐 RUMUS UNSUR PARABOLA</h3>
+                        <div class="space-y-2 text-lg">
+                            <div class="flex justify-between bg-[#F7EBD2] px-3 py-1.5 border border-[#A67B52]">
+                                <span>Sumbu Simetri:</span>
+                                <strong>xₚ = -b / 2a</strong>
+                            </div>
+                            <div class="flex justify-between bg-[#F7EBD2] px-3 py-1.5 border border-[#A67B52]">
+                                <span>Nilai Optimum:</span>
+                                <strong>yₚ = -D / 4a = f(xₚ)</strong>
+                            </div>
+                            <div class="flex justify-between bg-[#F7EBD2] px-3 py-1.5 border border-[#A67B52]">
+                                <span>Titik Puncak:</span>
+                                <strong>P(-b/2a , -D/4a)</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#EAD4A9] border-2 border-[#8C5A32] p-4">
+                        <h3 class="font-pixel-sub text-xs font-bold text-[#3A1F0D] mb-2">⚒️ RESEP CRAFTING PERSAMAAN</h3>
+                        <div class="space-y-2 text-lg leading-snug">
+                            <div class="bg-[#F7EBD2] px-3 py-1.5 border border-[#A67B52]">
+                                <div>1. Diketahui Titik Puncak <strong>(xₚ, yₚ)</strong>:</div>
+                                <strong class="text-[#5B21B6]">f(x) = a(x - xₚ)² + yₚ</strong>
+                            </div>
+                            <div class="bg-[#F7EBD2] px-3 py-1.5 border border-[#A67B52]">
+                                <div>2. Diketahui Potong Sumbu X <strong>(x₁, 0) &amp; (x₂, 0)</strong>:</div>
+                                <strong class="text-[#5B21B6]">f(x) = a(x - x₁)(x - x₂)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- MODE 3: DUNGEON BOSS BATTLE (KUIS INTERAKTIF)         -->
+        <!-- ===================================================== -->
+        <section id="tab-kuis" class="hidden">
+            <div class="max-w-3xl mx-auto">
+
+                <!-- Arena Pertarungan Mob -->
+                <div id="battle-arena" class="mc-panel p-4 sm:p-6">
+                    
+                    <!-- Header Status Pertarungan -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#8B8B8B]">
+                        <div class="font-pixel-sub text-xs sm:text-sm font-bold text-[#1E1E1E]">
+                            ⚔️ STAGE <span id="battle-stage-num">1</span> / 5
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-pixel-sub text-xs text-[#333]">SKOR: <strong id="battle-score" class="text-[#1B7A3E]">0</strong></span>
+                            <button onclick="resetBossBattle()" class="mc-btn px-2.5 py-1 font-pixel-sub text-[11px]">
+                                ↺ RESTART
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tampilan Visual Mob & Boss Health Bar -->
+                    <div id="mob-display-box" class="mc-panel-dark p-4 mb-5 text-center relative overflow-hidden">
+                        <div class="max-w-md mx-auto mb-3">
+                            <div class="flex justify-between font-pixel-sub text-xs mb-1">
+                                <span id="mob-name" class="text-[#FF55FF]">ZOMBIE ALGEBRA</span>
+                                <span id="mob-hp-text" class="text-[#FF5555]">100 / 100 HP</span>
+                            </div>
+                            <!-- Boss Bar khas Ender Dragon / Wither -->
+                            <div class="w-full h-4 bg-[#2A082A] border-2 border-black p-0.5">
+                                <div id="mob-hp-bar" class="h-full bg-[#D926D9] transition-all duration-300" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Avatar Pixel Art Mob (Digambar via Canvas/CSS Pixel) -->
+                        <div id="mob-avatar-container" class="my-2 flex justify-center">
+                            <canvas id="mobCanvas" width="96" height="96" class="border-2 border-[#444] bg-[#161922]"></canvas>
+                        </div>
+                        <p id="mob-taunt" class="text-lg text-[#BBBBBB] italic">"Grrr... Hitung titik puncakku jika kamu berani!"</p>
+                    </div>
+
+                    <!-- Pertanyaan Soal -->
+                    <div id="battle-question-box" class="mb-4">
+                        <div class="bg-[#EFEFEF] border-2 border-[#555] p-4 text-xl text-[#111111] leading-relaxed" id="battle-question-text">
+                            Memuat soal...
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Jawaban (4 Tombol Batu Minecraft) -->
+                    <div id="battle-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                        <!-- Diisi oleh JavaScript -->
+                    </div>
+
+                    <!-- Scroll of Wisdom (Pembahasan setelah menjawab) -->
+                    <div id="battle-feedback" class="hidden mc-book-page p-4 mb-4">
+                        <div id="feedback-header" class="font-pixel-sub text-xs font-bold mb-1"></div>
+                        <p id="feedback-explanation" class="text-lg leading-snug"></p>
+                        <div class="mt-3 text-right">
+                            <button onclick="nextBattleStage()" id="btn-next-stage" class="mc-btn mc-btn-green px-4 py-2 font-pixel-sub text-xs">
+                                LANJUT STAGE BERIKUTNYA ➔
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Layar Akhir (Victory / Game Over) -->
+                <div id="battle-end-screen" class="hidden mc-panel p-6 sm:p-8 text-center">
+                    <div id="end-icon" class="text-6xl mb-3 animate-bob">🏆</div>
+                    <h2 id="end-title" class="font-pixel-title text-lg sm:text-xl text-[#1E1E1E] mb-2">VICTORY!</h2>
+                    <p id="end-subtitle" class="text-xl text-[#333] mb-5">Semua monster Fungsi Kuadrat berhasil dikalahkan!</p>
+                    
+                    <div class="max-w-sm mx-auto mc-panel-dark p-4 mb-6 space-y-2 text-lg">
+                        <div class="flex justify-between">
+                            <span>Skor Akhir:</span>
+                            <strong id="end-final-score" class="text-[#FFFF55]">100 / 100</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Sisa Nyawa (HP):</span>
+                            <strong id="end-final-hp" class="text-[#FF5555]">3 ❤️</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Hadiah Dungeon:</span>
+                            <strong id="end-reward" class="text-[#4AEDD9]">+5 Diamonds</strong>
+                        </div>
+                    </div>
+
+                    <button onclick="resetBossBattle()" class="mc-btn mc-btn-green px-6 py-3 font-pixel-sub text-sm">
+                        ⚔️ MAIN ULANG DUNGEON
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Lantai Rumput & Tanah Minecraft -->
+    <footer class="mc-ground-footer py-5 mt-8 text-center text-white text-shadow-mc">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-pixel-sub text-xs">MATHCRAFT: QUADRATIC SANDBOX • MATEMATIKA WAJIB SMA</p>
+            <p class="text-base text-[#E2E8F0] mt-1">Belajar Konsep Parabola, Diskriminan & Titik Puncak dengan Seru</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA GAME, VOXEL GRAPH, WEB AUDIO 8-BIT & BOSS BATTLE   -->
+    <!-- ========================================================= -->
+    <script>
+        // =========================================================
+        // 1. WEB AUDIO API (EFEK SUARA RETRO 8-BIT TANPA FILE LUAR)
+        // =========================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSFX(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'pop') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(650, now + 0.05);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'levelup') {
+                    // Arpeggio XP Orb Minecraft
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'square';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + i * 0.08);
+                        g.gain.setValueAtTime(0.08, now + i * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.16);
+                        o.start(now + i * 0.08);
+                        o.stop(now + i * 0.08 + 0.16);
+                    });
+                } else if (type === 'hit') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.22);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir audio sebelum interaksi
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const textDesktop = soundEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+            const textMobile = soundEnabled ? '🔊 SFX' : '🔇 OFF';
+            document.getElementById('btn-sound-desktop').textContent = textDesktop;
+            document.getElementById('btn-sound-mobile').textContent = textMobile;
+            if (soundEnabled) playSFX('click');
+        }
+
+        // =========================================================
+        // 2. STATE GAMIFIKASI & NAVIGASI TAB
+        // =========================================================
+        let playerStats = {
+            xp: 15,
+            level: 1,
+            emeralds: 0,
+            diamonds: 0,
+            hearts: 3,
+            maxHearts: 3
+        };
+
+        function addXP(amount, emeraldGain = 0, diamondGain = 0, title = '', desc = '') {
+            playerStats.xp += amount;
+            playerStats.emeralds += emeraldGain;
+            playerStats.diamonds += diamondGain;
+
+            while (playerStats.xp >= 100) {
+                playerStats.xp -= 100;
+                playerStats.level += 1;
+            }
+            updateHUD();
+
+            if (title) {
+                showAchievementToast(title, desc);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-level').textContent = playerStats.level;
+            document.getElementById('hud-xp-bar').style.width = `${playerStats.xp}%`;
+            document.getElementById('hud-emeralds').textContent = playerStats.emeralds;
+            document.getElementById('hud-diamonds').textContent = playerStats.diamonds;
+
+            const heartsContainer = document.getElementById('hud-hearts');
+            let heartsHTML = '';
+            for (let i = 0; i < playerStats.maxHearts; i++) {
+                heartsHTML += i < playerStats.hearts ? '<span>❤️</span>' : '<span class="opacity-30">🖤</span>';
+            }
+            heartsContainer.innerHTML = heartsHTML;
+        }
+
+        let toastTimeout = null;
+        function showAchievementToast(title, desc, icon = '🏆') {
+            const toast = document.getElementById('achievement-toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-desc').textContent = desc;
+            document.getElementById('toast-icon').textContent = icon;
+
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3400);
+        }
+
+        function switchTab(tabName) {
+            playSFX('click');
+            ['eksplorasi', 'tujuan', 'materi', 'kuis'].forEach(name => {
+                const sec = document.getElementById(`tab-${name}`);
+                const btn = document.getElementById(`tab-btn-${name}`);
+                if (name === tabName) {
+                    sec.classList.remove('hidden');
+                    sec.classList.add('block');
+                    btn.classList.add('mc-btn-active');
+                } else {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('block');
+                    btn.classList.remove('mc-btn-active');
+                }
+            });
+
+            if (tabName === 'eksplorasi') {
+                resizeCanvas();
+            }
+        }
+
+        // =========================================================
+        // 2B. LOGIKA CHECKLIST TUJUAN PEMBELAJARAN (QUEST LOG)
+        // =========================================================
+        let objectiveCompleted = [false, false, false, false];
+
+        function toggleObjectiveCheck(index, forceComplete = false) {
+            const wasDone = objectiveCompleted[index];
+            objectiveCompleted[index] = forceComplete ? true : !wasDone;
+
+            if (!wasDone && objectiveCompleted[index]) {
+                playSFX('levelup');
+                addXP(15, 0, 0, 'Quest Tercapai!', `Tujuan Pembelajaran #${index + 1} ditandai selesai (+15 XP)`);
+            } else if (!forceComplete) {
+                playSFX('click');
+            }
+
+            updateObjectiveUI();
+        }
+
+        function updateObjectiveUI() {
+            let doneCount = 0;
+            objectiveCompleted.forEach((isDone, idx) => {
+                const checkBox = document.getElementById(`obj-check-${idx}`);
+                const statusBadge = document.getElementById(`obj-status-${idx}`);
+                if (isDone) {
+                    doneCount++;
+                    checkBox.textContent = '✔';
+                    statusBadge.textContent = 'SELESAI ✔';
+                    statusBadge.className = 'font-pixel-sub text-[10px] px-2 py-0.5 bg-[#2E7D32] text-[#FFFF55] border border-black';
+                } else {
+                    checkBox.textContent = '';
+                    statusBadge.textContent = 'BELUM DICEKLIS';
+                    statusBadge.className = 'font-pixel-sub text-[10px] px-2 py-0.5 bg-[#333] text-[#CCCCCC] border border-[#555]';
+                }
+            });
+
+            const progressText = document.getElementById('quest-progress-text');
+            if (progressText) {
+                progressText.textContent = `${doneCount} / 4 SELESAI`;
+            }
+        }
+
+        // =========================================================
+        // 3. STATE REDSTONE LAB, VOXEL GRAPH & MINI-GAME TARGET
+        // =========================================================
+        let graphState = {
+            a: 1,
+            b: -2,
+            c: -3,
+            prevA: 1,
+            blockTheme: 'grass', // 'grass' | 'gold' | 'redstone'
+            target: { x: 2, y: 1, hit: false }
+        };
+
+        const sliderA = document.getElementById('slider-a');
+        const sliderB = document.getElementById('slider-b');
+        const sliderC = document.getElementById('slider-c');
+        const canvas = document.getElementById('quadraticCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function setBlockTheme(theme) {
+            playSFX('click');
+            graphState.blockTheme = theme;
+            ['grass', 'gold', 'redstone'].forEach(t => {
+                const btn = document.getElementById(`blk-${t}`);
+                btn.style.borderColor = t === theme ? '#FFFF55' : '#555555';
+                btn.style.transform = t === theme ? 'scale(1.06)' : 'scale(1)';
+            });
+            updateAll();
+        }
+
+        // Daftar koordinat target menarik yang pasti bisa dicapai slider
+        const presetTargets = [
+            { x: 2, y: 1 },
+            { x: -1, y: 4 },
+            { x: 3, y: -2 },
+            { x: 0, y: 5 },
+            { x: -2, y: -3 },
+            { x: 4, y: 2 },
+            { x: 1, y: 6 },
+            { x: -3, y: 1 }
+        ];
+
+        function spawnNewTarget() {
+            playSFX('click');
+            let next;
+            do {
+                next = presetTargets[Math.floor(Math.random() * presetTargets.length)];
+            } while (next.x === graphState.target.x && next.y === graphState.target.y);
+
+            graphState.target = { x: next.x, y: next.y, hit: false };
+            document.getElementById('target-coord-badge').textContent = `(${next.x}, ${next.y})`;
+            updateAll();
+        }
+
+        function formatNum(num) {
+            if (Math.abs(num) < 1e-9) return 0;
+            return Number.isInteger(num) ? num : parseFloat(num.toFixed(2));
+        }
+
+        function formatEquation(a, b, c) {
+            let parts = [];
+            if (a === 1) parts.push("x²");
+            else if (a === -1) parts.push("-x²");
+            else parts.push(`${formatNum(a)}x²`);
+
+            if (b !== 0) {
+                const absB = Math.abs(b);
+                const signB = b > 0 ? " + " : " - ";
+                const coefB = absB === 1 ? "" : formatNum(absB);
+                parts.push(`${signB}${coefB}x`);
+            }
+            if (c !== 0) {
+                const absC = Math.abs(c);
+                const signC = c > 0 ? " + " : " - ";
+                parts.push(`${signC}${formatNum(absC)}`);
+            }
+            return "f(x) = " + parts.join("");
+        }
+
+        function formatVertexForm(a, xp, yp) {
+            const aStr = a === 1 ? "" : (a === -1 ? "-" : formatNum(a));
+            let xPart = xp === 0 ? "x²" : (xp > 0 ? `(x - ${formatNum(xp)})²` : `(x + ${formatNum(Math.abs(xp))})²`);
+            let yPart = yp > 0 ? ` + ${formatNum(yp)}` : (yp < 0 ? ` - ${formatNum(Math.abs(yp))}` : "");
+            return `f(x) = ${aStr}${xPart}${yPart}`;
+        }
+
+        function updateAll() {
+            const { a, b, c } = graphState;
+            document.getElementById('val-a').textContent = formatNum(a);
+            document.getElementById('val-b').textContent = formatNum(b);
+            document.getElementById('val-c').textContent = formatNum(c);
+
+            const D = (b * b) - (4 * a * c);
+            const xp = -b / (2 * a);
+            const yp = -D / (4 * a);
+
+            document.getElementById('equation-display').textContent = formatEquation(a, b, c);
+            document.getElementById('vertex-form-display').textContent = formatVertexForm(a, xp, yp);
+
+            // Analisis Bukaan
+            const openingEl = document.getElementById('analysis-opening');
+            const extremumTypeEl = document.getElementById('analysis-extremum-type');
+            const badgeOpeningEl = document.getElementById('badge-opening');
+
+            if (a > 0) {
+                openingEl.textContent = `Terbuka ke Atas (a = ${formatNum(a)} > 0)`;
+                extremumTypeEl.textContent = "Membentuk lembah (titik balik minimum)";
+                badgeOpeningEl.textContent = "∪ MIN";
+                badgeOpeningEl.className = "font-pixel-sub text-[11px] px-2 py-1 bg-[#2E6BE6] text-white border border-black shrink-0";
+            } else {
+                openingEl.textContent = `Terbuka ke Bawah (a = ${formatNum(a)} < 0)`;
+                extremumTypeEl.textContent = "Membentuk bukit (titik balik maksimum)";
+                badgeOpeningEl.textContent = "∩ MAX";
+                badgeOpeningEl.className = "font-pixel-sub text-[11px] px-2 py-1 bg-[#9B2EE6] text-white border border-black shrink-0";
+            }
+
+            // Analisis Diskriminan
+            document.getElementById('analysis-d-value').textContent = `D = ${formatNum(D)}`;
+            const dDescEl = document.getElementById('analysis-d-desc');
+            const definitEl = document.getElementById('analysis-definit');
+            const xInterceptEl = document.getElementById('coord-x-intercepts');
+
+            let xRoots = [];
+            if (D > 1e-9) {
+                dDescEl.textContent = "D > 0: Memotong sumbu X di 2 titik";
+                dDescEl.className = "text-xl font-bold text-[#55FF55] mt-1";
+                definitEl.textContent = "Bukan definit (memiliki 2 akar real berbeda)";
+                const sqrtD = Math.sqrt(D);
+                const x1 = (-b - sqrtD) / (2 * a);
+                const x2 = (-b + sqrtD) / (2 * a);
+                xRoots = [Math.min(x1, x2), Math.max(x1, x2)];
+                xInterceptEl.textContent = `(${formatNum(xRoots[0])}, 0) & (${formatNum(xRoots[1])}, 0)`;
+            } else if (Math.abs(D) <= 1e-9) {
+                dDescEl.textContent = "D = 0: Menyinggung sumbu X di 1 titik";
+                dDescEl.className = "text-xl font-bold text-[#FFFF55] mt-1";
+                definitEl.textContent = "Akar kembar tepat pada titik puncak";
+                xRoots = [xp];
+                xInterceptEl.textContent = `(${formatNum(xp)}, 0) [Singgung]`;
+            } else {
+                dDescEl.textContent = "D < 0: Tidak memotong sumbu X";
+                dDescEl.className = "text-xl font-bold text-[#FF6B6B] mt-1";
+                definitEl.textContent = a > 0
+                    ? "Definit Positif (selalu berada di atas sumbu X)"
+                    : "Definit Negatif (selalu berada di bawah sumbu X)";
+                xInterceptEl.textContent = "Tidak ada (Akar imajiner)";
+            }
+
+            document.getElementById('analysis-symmetry').textContent = `x = ${formatNum(xp)}`;
+            document.getElementById('analysis-optimum').textContent = `y = ${formatNum(yp)}`;
+            document.getElementById('coord-vertex').textContent = `(${formatNum(xp)}, ${formatNum(yp)})`;
+            document.getElementById('coord-y-intercept').textContent = `(0, ${formatNum(c)})`;
+
+            // Cek apakah kurva mengenai target misi!
+            const tx = graphState.target.x;
+            const ty = graphState.target.y;
+            const curveYAtTarget = a * tx * tx + b * tx + c;
+            if (!graphState.target.hit && Math.abs(curveYAtTarget - ty) <= 0.25) {
+                graphState.target.hit = true;
+                playSFX('levelup');
+                if (!objectiveCompleted[1]) {
+                    objectiveCompleted[1] = true;
+                    updateObjectiveUI();
+                }
+                addXP(30, 1, 0, 'Target Hancur!', `+30 XP & +1 Emerald! Kurva melewati (${tx}, ${ty})`);
+                // Otomatis munculkan target baru setelah 1.4 detik
+                setTimeout(() => {
+                    spawnNewTarget();
+                }, 1400);
+            }
+
+            drawVoxelGraph(a, b, c, xp, yp, xRoots);
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            updateAll();
+        }
+
+        // Helper menggambar tekstur blok pixel prosedural di atas Canvas
+        function drawProceduralBlock(cx, cy, size, type) {
+            const half = size / 2;
+            const x = cx - half;
+            const y = cy - half;
+
+            if (type === 'grass') {
+                // Tanah
+                ctx.fillStyle = '#6B4423';
+                ctx.fillRect(x, y, size, size);
+                // Rumput atas
+                ctx.fillStyle = '#5D9B37';
+                ctx.fillRect(x, y, size, size * 0.36);
+                ctx.fillStyle = '#76BE46';
+                ctx.fillRect(x, y, size, size * 0.14);
+            } else if (type === 'gold') {
+                ctx.fillStyle = '#FCEE4B';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#FFF99E';
+                ctx.fillRect(x + 2, y + 2, size * 0.4, size * 0.4);
+                ctx.fillStyle = '#C99614';
+                ctx.fillRect(x, y + size - 3, size, 3);
+            } else if (type === 'redstone') {
+                ctx.fillStyle = '#D92626';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillRect(x + 2, y + 2, size * 0.35, size * 0.35);
+                ctx.fillStyle = '#850E0E';
+                ctx.fillRect(x, y + size - 3, size, 3);
+            } else if (type === 'diamond') {
+                ctx.fillStyle = '#4AEDD9';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#B8FFF6';
+                ctx.fillRect(x + 2, y + 2, size * 0.45, size * 0.45);
+            } else if (type === 'lapis') {
+                ctx.fillStyle = '#2B59FF';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#7596FF';
+                ctx.fillRect(x + 2, y + 2, size * 0.4, size * 0.4);
+            } else if (type === 'torch') {
+                ctx.fillStyle = '#FF3B30';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#FFFF55';
+                ctx.fillRect(x + 3, y + 3, size - 6, size - 6);
+            } else if (type === 'creeper') {
+                // Wajah Creeper Pixel!
+                ctx.fillStyle = '#39D353';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#111111';
+                const u = size / 8;
+                // Mata kiri & kanan
+                ctx.fillRect(x + u * 1.5, y + u * 2, u * 1.8, u * 1.8);
+                ctx.fillRect(x + u * 4.7, y + u * 2, u * 1.8, u * 1.8);
+                // Mulut Creeper
+                ctx.fillRect(x + u * 3, y + u * 3.8, u * 2, u * 2.2);
+                ctx.fillRect(x + u * 2, y + u * 4.8, u * 1, u * 2.2);
+                ctx.fillRect(x + u * 5, y + u * 4.8, u * 1, u * 2.2);
+            }
+
+            // Border pixel gelap
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x, y, size, size);
+        }
+
+        function drawVoxelGraph(a, b, c, xp, yp, xRoots) {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Latar belakang grid malam/dungeon Minecraft
+            ctx.fillStyle = '#141824';
+            ctx.fillRect(0, 0, width, height);
+
+            const scale = Math.min(width / 20, height / 16);
+            const originX = width / 2;
+            const originY = height / 2;
+
+            const toCanvasX = (x) => originX + x * scale;
+            const toCanvasY = (y) => originY - y * scale;
+            const toMathX = (px) => (px - originX) / scale;
+            const toMathY = (py) => (originY - py) / scale;
+
+            const minMathX = Math.floor(toMathX(0)) - 1;
+            const maxMathX = Math.ceil(toMathX(width)) + 1;
+            const minMathY = Math.floor(toMathY(height)) - 1;
+            const maxMathY = Math.ceil(toMathY(0)) + 1;
+
+            // 1. Grid Kotak-Kotak Voxel
+            for (let x = minMathX; x <= maxMathX; x++) {
+                const px = toCanvasX(x);
+                ctx.strokeStyle = x === 0 ? '#94A3B8' : (x % 5 === 0 ? '#334155' : '#1E2538');
+                ctx.lineWidth = x === 0 ? 2.2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, height);
+                ctx.stroke();
+            }
+
+            for (let y = minMathY; y <= maxMathY; y++) {
+                const py = toCanvasY(y);
+                ctx.strokeStyle = y === 0 ? '#94A3B8' : (y % 5 === 0 ? '#334155' : '#1E2538');
+                ctx.lineWidth = y === 0 ? 2.2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(width, py);
+                ctx.stroke();
+            }
+
+            // 2. Angka Koordinat Pixel
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '14px VT323, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const stepLabel = scale < 22 ? 2 : 1;
+
+            for (let x = minMathX; x <= maxMathX; x++) {
+                if (x !== 0 && x % stepLabel === 0) {
+                    const px = toCanvasX(x);
+                    if (px > 16 && px < width - 16) ctx.fillText(x.toString(), px, originY + 5);
+                }
+            }
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let y = minMathY; y <= maxMathY; y++) {
+                if (y !== 0 && y % stepLabel === 0) {
+                    const py = toCanvasY(y);
+                    if (py > 16 && py < height - 16) ctx.fillText(y.toString(), originX - 6, py);
+                }
+            }
+
+            ctx.fillStyle = '#FFFF55';
+            ctx.font = 'bold 15px Silkscreen, monospace';
+            ctx.fillText('X', width - 10, originY - 12);
+            ctx.fillText('Y', originX + 16, 14);
+
+            // 3. Garis Sumbu Simetri (Redstone Wire Putus-Putus)
+            const symPx = toCanvasX(xp);
+            if (symPx >= 0 && symPx <= width) {
+                ctx.save();
+                ctx.strokeStyle = '#FF5555';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(symPx, 0);
+                ctx.lineTo(symPx, height);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Gambar Kurva Mulus Penghubung + Susunan Blok Voxel di Sepanjang Kurva
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let first = true;
+            for (let px = 0; px <= width; px += 3) {
+                const mx = toMathX(px);
+                const my = a * mx * mx + b * mx + c;
+                const py = toCanvasY(my);
+                if (py >= -height && py <= height * 2) {
+                    if (first) { ctx.moveTo(px, py); first = false; }
+                    else { ctx.lineTo(px, py); }
+                } else {
+                    first = true;
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Susunan Blok Voxel setiap interval 0.35 satuan x
+            const blockSize = Math.max(10, Math.min(14, scale * 0.48));
+            for (let mx = Math.floor(minMathX); mx <= Math.ceil(maxMathX); mx += 0.35) {
+                const my = a * mx * mx + b * mx + c;
+                const px = toCanvasX(mx);
+                const py = toCanvasY(my);
+                if (px >= -15 && px <= width + 15 && py >= -15 && py <= height + 15) {
+                    drawProceduralBlock(px, py, blockSize, graphState.blockTheme);
+                }
+            }
+
+            // 5. Gambar Target Misi (Creeper Block)
+            const tPx = toCanvasX(graphState.target.x);
+            const tPy = toCanvasY(graphState.target.y);
+            if (tPx >= 0 && tPx <= width && tPy >= 0 && tPy <= height) {
+                const targetSize = Math.max(22, scale * 0.85);
+                drawProceduralBlock(tPx, tPy, targetSize, 'creeper');
+
+                // Tag koordinat target
+                ctx.font = 'bold 12px Silkscreen, monospace';
+                ctx.fillStyle = graphState.target.hit ? '#80FF20' : '#FFFF55';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    graphState.target.hit ? 'HIT! +XP' : `TARGET(${graphState.target.x},${graphState.target.y})`,
+                    tPx,
+                    tPy - targetSize / 2 - 8
+                );
+            }
+
+            // Helper Label Titik Penting
+            function drawImportantVoxel(mx, my, blockType, label, offsetY) {
+                const px = toCanvasX(mx);
+                const py = toCanvasY(my);
+                if (px < -25 || px > width + 25 || py < -25 || py > height + 25) return;
+
+                drawProceduralBlock(px, py, 18, blockType);
+
+                ctx.font = 'bold 12px Silkscreen, monospace';
+                const tw = ctx.measureText(label).width;
+                const bx = Math.min(Math.max(px - tw / 2 - 5, 4), width - tw - 14);
+                const by = Math.min(Math.max(py + offsetY - 9, 4), height - 22);
+
+                ctx.fillStyle = 'rgba(20, 20, 20, 0.9)';
+                ctx.fillRect(bx, by, tw + 10, 18);
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(bx, by, tw + 10, 18);
+
+                ctx.fillStyle = '#FFFF55';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, bx + 5, by + 9);
+            }
+
+            // Titik Potong Sumbu Y (Lapis Lazuli)
+            drawImportantVoxel(0, c, 'lapis', `(0,${formatNum(c)})`, c >= yp ? -20 : 20);
+
+            // Titik Potong Sumbu X (Redstone Torch)
+            xRoots.forEach(rx => {
+                if (Math.abs(rx - xp) > 0.05 || Math.abs(yp) > 0.05) {
+                    drawImportantVoxel(rx, 0, 'torch', `(${formatNum(rx)},0)`, a > 0 ? 20 : -20);
+                }
+            });
+
+            // Titik Puncak (Diamond Block)
+            drawImportantVoxel(xp, yp, 'diamond', `P(${formatNum(xp)},${formatNum(yp)})`, a > 0 ? 22 : -22);
+        }
+
+        // Event Listener Slider
+        sliderA.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            const warnEl = document.getElementById('warning-a');
+            if (val === 0) {
+                val = graphState.prevA > 0 ? -0.5 : 0.5;
+                sliderA.value = val;
+                warnEl.classList.remove('hidden');
+                playSFX('hit');
+            } else {
+                warnEl.classList.add('hidden');
+                playSFX('pop');
+            }
+            graphState.a = val;
+            graphState.prevA = val;
+            updateAll();
+        });
+
+        sliderB.addEventListener('input', (e) => {
+            playSFX('pop');
+            graphState.b = parseFloat(e.target.value);
+            updateAll();
+        });
+
+        sliderC.addEventListener('input', (e) => {
+            playSFX('pop');
+            graphState.c = parseFloat(e.target.value);
+            updateAll();
+        });
+
+        function resetParameters() {
+            playSFX('click');
+            graphState.a = 1;
+            graphState.b = -2;
+            graphState.c = -3;
+            graphState.prevA = 1;
+            sliderA.value = 1;
+            sliderB.value = -2;
+            sliderC.value = -3;
+            document.getElementById('warning-a').classList.add('hidden');
+            updateAll();
+        }
+
+        // =========================================================
+        // 4. BOSS BATTLE (KUIS INTERAKTIF 5 SOAL SMA)
+        // =========================================================
+        const bossStages = [
+            {
+                mobName: "ZOMBIE ALGEBRA",
+                mobType: "zombie",
+                taunt: "\"Grrr... Tentukan koordinat titik puncakku sebelum aku mendekat!\"",
+                question: "Diketahui fungsi kuadrat f(x) = 2x² - 8x + 5. Koordinat titik puncak (titik balik) grafik fungsi tersebut adalah...",
+                options: ["(2, -3)", "(-2, 29)", "(2, 3)", "(-2, -3)"],
+                correct: 0,
+                explanation: "Diketahui a = 2, b = -8, c = 5. Absis puncak xₚ = -b / 2a = -(-8) / (2·2) = 2. Substitusi x = 2 ke fungsi: yₚ = 2(2)² - 8(2) + 5 = 8 - 16 + 5 = -3. Jadi titik puncaknya adalah (2, -3)."
+            },
+            {
+                mobName: "SKELETON ARCHER",
+                mobType: "skeleton",
+                taunt: "\"Anak panahku tepat menyinggung sumbu X! Berapa nilai m yang memenuhi?\"",
+                question: "Agar grafik fungsi kuadrat f(x) = x² + (m - 2)x + 9 menyinggung sumbu X, nilai m yang memenuhi adalah...",
+                options: ["m = -4 atau m = 8", "m = -8 atau m = 4", "m = -6 atau m = 6", "m = 2 atau m = 10"],
+                correct: 0,
+                explanation: "Syarat grafik menyinggung sumbu X adalah Diskriminan D = 0. Maka b² - 4ac = 0 ⇒ (m - 2)² - 4(1)(9) = 0 ⇒ (m - 2)² = 36. Diperoleh m - 2 = 6 (m = 8) atau m - 2 = -6 (m = -4)."
+            },
+            {
+                mobName: "CREEPER DISKRIMINAN",
+                mobType: "creeper",
+                taunt: "\"Ssssss... Analisis sifat grafikku atau aku akan meledak!\"",
+                question: "Perhatikan pernyataan mengenai grafik f(x) = -x² + 4x - 5 berikut:\n(1) Parabola terbuka ke bawah\n(2) Memotong sumbu X di dua titik berbeda\n(3) Persamaan sumbu simetrinya x = 2\n(4) Definit negatif\nPernyataan yang benar adalah...",
+                options: ["(1), (2), dan (3)", "(1), (3), dan (4)", "(2) dan (4)", "(1) dan (3) saja"],
+                correct: 1,
+                explanation: "a = -1 < 0 sehingga parabola terbuka ke bawah (1 benar). Sumbu simetri x = -4 / 2(-1) = 2 (3 benar). Nilai D = 4² - 4(-1)(-5) = -4 < 0. Karena a < 0 dan D < 0, fungsi bersifat definit negatif (4 benar)."
+            },
+            {
+                mobName: "ENDERMAN VERTEX",
+                mobType: "enderman",
+                taunt: "\"Aku berteleportasi melalui titik puncak (1, -4) dan titik (3, 4). Susun persamaanku!\"",
+                question: "Suatu grafik fungsi kuadrat memiliki titik puncak di (1, -4) dan melalui titik (3, 4). Persamaan fungsi kuadrat tersebut adalah...",
+                options: ["f(x) = 2x² - 4x - 2", "f(x) = x² - 2x - 3", "f(x) = 2x² + 4x - 2", "f(x) = -2x² + 4x - 6"],
+                correct: 0,
+                explanation: "Gunakan rumus titik puncak: f(x) = a(x - xₚ)² + yₚ ⇒ f(x) = a(x - 1)² - 4. Substitusi titik (3, 4): 4 = a(3 - 1)² - 4 ⇒ 8 = 4a ⇒ a = 2. Jadi f(x) = 2(x² - 2x + 1) - 4 = 2x² - 4x - 2."
+            },
+            {
+                mobName: "ENDER DRAGON",
+                mobType: "dragon",
+                taunt: "\"ROAAAR! Serangan terakhir: geser parabolaku untuk mengalahkanku!\"",
+                question: "Jika grafik fungsi kuadrat f(x) = x² - 4x + 3 digeser sejauh 2 satuan ke kanan dan 3 satuan ke atas, maka koordinat titik puncak hasil pergeseran adalah...",
+                options: ["(0, 2)", "(4, 2)", "(4, -4)", "(-2, 2)"],
+                correct: 1,
+                explanation: "Titik puncak awal f(x) = x² - 4x + 3 adalah xₚ = 2 dan yₚ = (2)² - 4(2) + 3 = -1, yaitu P(2, -1). Pergeseran 2 satuan ke kanan (+2) dan 3 satuan ke atas (+3) menghasilkan puncak baru di (2 + 2, -1 + 3) = (4, 2)."
+            }
+        ];
+
+        let battleState = {
+            stage: 0,
+            score: 0,
+            answered: false
+        };
+
+        // Menggambar Pixel Art Wajah Mob Minecraft secara Prosedural
+        function drawMobAvatar(mobType) {
+            const mCanvas = document.getElementById('mobCanvas');
+            const mCtx = mCanvas.getContext('2d');
+            const s = 12; // 8x8 pixel grid = 96x96 px
+            mCtx.clearRect(0, 0, 96, 96);
+
+            const fillGrid = (color, rects) => {
+                mCtx.fillStyle = color;
+                rects.forEach(([x, y, w, h]) => mCtx.fillRect(x * s, y * s, w * s, h * s));
+            };
+
+            if (mobType === 'zombie') {
+                fillGrid('#497434', [[0, 0, 8, 8]]);
+                fillGrid('#365726', [[0, 0, 8, 2], [2, 6, 4, 2]]);
+                fillGrid('#111111', [[1, 3, 2, 1], [5, 3, 2, 1]]);
+            } else if (mobType === 'skeleton') {
+                fillGrid('#D6D6D6', [[0, 0, 8, 8]]);
+                fillGrid('#9E9E9E', [[0, 0, 8, 1], [1, 6, 6, 1]]);
+                fillGrid('#1E1E1E', [[1, 3, 2, 1], [5, 3, 2, 1], [3, 4, 2, 1], [1, 6, 6, 1]]);
+            } else if (mobType === 'creeper') {
+                fillGrid('#39D353', [[0, 0, 8, 8]]);
+                fillGrid('#111111', [[1, 2, 2, 2], [5, 2, 2, 2], [3, 4, 2, 2], [2, 5, 1, 2], [5, 5, 1, 2]]);
+            } else if (mobType === 'enderman') {
+                fillGrid('#161616', [[0, 0, 8, 8]]);
+                fillGrid('#E079FA', [[0, 3, 3, 1], [5, 3, 3, 1]]);
+                fillGrid('#CC00FA', [[1, 3, 1, 1], [6, 3, 1, 1]]);
+            } else if (mobType === 'dragon') {
+                fillGrid('#1D1D24', [[0, 0, 8, 8]]);
+                fillGrid('#383842', [[2, 0, 1, 2], [5, 0, 1, 2], [1, 5, 6, 3]]);
+                fillGrid('#D926D9', [[1, 3, 2, 1], [5, 3, 2, 1]]);
+            }
+        }
+
+        function renderBattleStage() {
+            const stageData = bossStages[battleState.stage];
+            battleState.answered = false;
+
+            document.getElementById('battle-arena').classList.remove('hidden');
+            document.getElementById('battle-end-screen').classList.add('hidden');
+            document.getElementById('battle-feedback').classList.add('hidden');
+
+            document.getElementById('battle-stage-num').textContent = battleState.stage + 1;
+            document.getElementById('battle-score').textContent = battleState.score;
+            document.getElementById('mob-name').textContent = stageData.mobName;
+            document.getElementById('mob-hp-text').textContent = "100 / 100 HP";
+            document.getElementById('mob-hp-bar').style.width = "100%";
+            document.getElementById('mob-taunt').textContent = stageData.taunt;
+
+            drawMobAvatar(stageData.mobType);
+
+            document.getElementById('battle-question-text').innerHTML = stageData.question.replace(/\n/g, '<br>');
+
+            const optionsContainer = document.getElementById('battle-options');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            stageData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'mc-btn p-3.5 text-left flex items-center gap-3 text-lg';
+                btn.innerHTML = `
+                    <span class="font-pixel-sub text-xs px-2 py-1 bg-[#222] text-[#FFFF55] border border-black shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => handleBattleAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleBattleAnswer(selectedIndex, clickedBtn) {
+            if (battleState.answered) return;
+            battleState.answered = true;
+
+            const stageData = bossStages[battleState.stage];
+            const isCorrect = selectedIndex === stageData.correct;
+            const allButtons = document.getElementById('battle-options').querySelectorAll('button');
+
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === stageData.correct) {
+                    btn.classList.add('mc-btn-green');
+                }
+            });
+
+            const mobBox = document.getElementById('mob-display-box');
+            const feedbackBox = document.getElementById('battle-feedback');
+            const feedbackHeader = document.getElementById('feedback-header');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            mobBox.classList.remove('animate-hit');
+            void mobBox.offsetWidth; // trigger reflow
+
+            if (isCorrect) {
+                playSFX('levelup');
+                battleState.score += 20;
+                document.getElementById('battle-score').textContent = battleState.score;
+                document.getElementById('mob-hp-bar').style.width = "0%";
+                document.getElementById('mob-hp-text').textContent = "0 / 100 HP (DEFEATED)";
+                mobBox.classList.add('animate-hit');
+
+                addXP(25, 0, 1, 'Critical Hit!', '+25 XP & +1 Diamond!');
+                feedbackHeader.textContent = "⚔️ SERANGAN KRITIS! JAWABAN BENAR (+20 SKOR)";
+                feedbackHeader.className = "font-pixel-sub text-xs font-bold text-[#1B7A3E] mb-1";
+            } else {
+                playSFX('hit');
+                clickedBtn.style.backgroundColor = '#A82424';
+                playerStats.hearts = Math.max(0, playerStats.hearts - 1);
+                updateHUD();
+
+                const arena = document.getElementById('battle-arena');
+                arena.classList.remove('animate-hit');
+                void arena.offsetWidth;
+                arena.classList.add('animate-hit');
+
+                feedbackHeader.textContent = "💥 TERKENA SERANGAN MOB! (-1 HEART)";
+                feedbackHeader.className = "font-pixel-sub text-xs font-bold text-[#A62626] mb-1";
+            }
+
+            feedbackExp.textContent = stageData.explanation;
+            feedbackBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('btn-next-stage');
+            if (playerStats.hearts === 0) {
+                nextBtn.textContent = "LIHAT HASIL PERTARUNGAN ➔";
+            } else if (battleState.stage === bossStages.length - 1) {
+                nextBtn.textContent = "SELESAIKAN DUNGEON 🏆";
+            } else {
+                nextBtn.textContent = "LANJUT STAGE BERIKUTNYA ➔";
+            }
+        }
+
+        function nextBattleStage() {
+            playSFX('click');
+            if (playerStats.hearts === 0 || battleState.stage >= bossStages.length - 1) {
+                showBattleEndScreen();
+            } else {
+                battleState.stage += 1;
+                renderBattleStage();
+            }
+        }
+
+        function showBattleEndScreen() {
+            document.getElementById('battle-arena').classList.add('hidden');
+            const endScreen = document.getElementById('battle-end-screen');
+            endScreen.classList.remove('hidden');
+
+            const isVictory = playerStats.hearts > 0;
+            document.getElementById('end-icon').textContent = isVictory ? '🏆' : '💀';
+            document.getElementById('end-title').textContent = isVictory ? 'DUNGEON CLEARED!' : 'YOU DIED!';
+            document.getElementById('end-title').style.color = isVictory ? '#1B7A3E' : '#A62626';
+            document.getElementById('end-subtitle').textContent = isVictory
+                ? 'Hebat! Kamu menaklukkan seluruh boss Fungsi Kuadrat!'
+                : 'Nyawamu habis! Pelajari kembali Enchanted Book lalu coba lagi.';
+
+            document.getElementById('end-final-score').textContent = `${battleState.score} / 100`;
+            document.getElementById('end-final-hp').textContent = `${playerStats.hearts} ❤️`;
+            document.getElementById('end-reward').textContent = `${playerStats.diamonds} 💎`;
+
+            if (isVictory) {
+                if (!objectiveCompleted[3]) {
+                    objectiveCompleted[3] = true;
+                    updateObjectiveUI();
+                }
+                playSFX('levelup');
+            }
+        }
+
+        function resetBossBattle() {
+            playSFX('click');
+            playerStats.hearts = playerStats.maxHearts;
+            updateHUD();
+            battleState = { stage: 0, score: 0, answered: false };
+            renderBattleStage();
+        }
+
+        // =========================================================
+        // 5. INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            updateHUD();
+            updateObjectiveUI();
+            renderBattleStage();
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
